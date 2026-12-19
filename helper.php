@@ -36,13 +36,16 @@ class helper_plugin_orphanswanted extends DokuWiki_Plugin {
 
         foreach($all_pages as $pageid) {
 
-            if (!page_exists($pageid)) continue;
+            if (!$pages[$pageid]['exists']) continue;
 
             $relation_data = p_get_metadata($pageid, 'relation references', METADATA_DONT_RENDER);
             if (!is_null($relation_data)) {
                 foreach($relation_data as $name => $exists) {
-                    $pages[$name]['exists'] = $exists;
-                    $pages[$name]['links'] = isset($pages[$name]['links']) ? $pages[$name]['links'] + 1 : 1;
+                    // The target may have been created or deleted since the link was indexed.
+                    if (!isset($pages[$name])) {
+                        $pages[$name] = array("exists"=>page_exists($name), "links"=>0);
+                    }
+                    $pages[$name]['links']++;
                 }
             }
         }
